@@ -24,6 +24,11 @@ export default function Chat() {
   const [fullscreen, setFullscreen] = useState(false)
   const [copied, setCopied] = useState('')
   const endRef = useRef<HTMLDivElement>(null)
+  const messagesRef = useRef<HTMLDivElement>(null)
+  const followRef = useRef(true)
+  const pendingRef = useRef<{ id: string; text: string } | null>(null)
+  const frameRef = useRef<number | null>(null)
+  const [showScrollBottom, setShowScrollBottom] = useState(false)
   const abortRef = useRef<AbortController | null>(null)
 
   useEffect(() => {
@@ -34,8 +39,33 @@ export default function Chat() {
   }, [])
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(messages))
-    endRef.current?.scrollIntoView({ behavior: 'smooth' })
-  }, [messages, busy])
+  }, [messages])
+  useEffect(() => () => {
+    if (frameRef.current !== null) cancelAnimationFrame(frameRef.current)
+  }, [])
+
+  const scrollToBottom = (smooth = false) => {
+    const element = messagesRef.current
+    if (!element) return
+    element.scrollTo({ top: element.scrollHeight, behavior: smooth ? 'smooth' : 'auto' })
+  }
+  const handleMessagesScroll = () => {
+    const element = messagesRef.current
+    if (!element) return
+    const distance = element.scrollHeight - element.scrollTop - element.clientHeight
+    followRef.current = distance < 80
+    setShowScrollBottom(distance >= 120)
+  }
+  const queueAssistantUpdate = (id: string, text: string) => {
+    pendingRef.current = { id, text }
+    if (frameRef.current !== null) return
+    frameRef.current = requestAnimationFrame(() => {
+      const pending = pendingRef.current
+      if (pending) setMessages(current => current.map(m => m.id === pending.id ? { ...m, content: pending.text } : m))
+      frameRef.current = null
+      if (followRef.current) requestAnimationFrame(() => scrollToBottom(false))
+    })
+  }
 
   const send = async (text = input) => {
     const clean = text.trim()
@@ -68,7 +98,7 @@ export default function Chat() {
         const { done, value } = await reader.read()
         if (done) break
         accumulated += decoder.decode(value, { stream: true })
-        setMessages(current => current.map(m => m.id === assistantId ? { ...m, content: accumulated } : m))
+        queueAssistantUpdate(assistantId, accumulated)
       }
     } catch (error) {
       if (error instanceof DOMException && error.name === 'AbortError') {
@@ -113,7 +143,7 @@ export default function Chat() {
             {fullscreen ? <Minimize2 size={17} /> : <Maximize2 size={17} />}
           </button>
         </div>
-        <div className="messages" role="log" aria-live="polite">
+        <div className="messages" ref={messagesRef} onScroll={handleMessagesScroll} role="log" aria-live="polite">
           {messages.length === 0 && (
             <div className="empty-chat">
               <div className="orb small"><span /></div>
@@ -143,6 +173,11 @@ export default function Chat() {
           {busy && <div className="typing"><i /><i /><i /></div>}
           <div ref={endRef} />
         </div>
+        {showScrollBottom && (
+          <button className="scroll-bottom" onClick={() => { followRef.current = true; setShowScrollBottom(false); scrollToBottom(true) }}>
+            Scroll to latest
+          </button>
+        )}
         <div className="chat-composer">
           <textarea
             value={input}

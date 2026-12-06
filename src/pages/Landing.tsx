@@ -4,6 +4,7 @@ import { ArrowRight, BrainCircuit, Languages, Code2, Search, Sparkles, ShieldChe
 import { lazy, Suspense, useEffect, useState } from 'react'
 
 const Chat = lazy(() => import('../components/Chat'))
+const Payments = lazy(() => import('../components/Payments'))
 
 function Counter({ value, suffix = '' }: { value: number; suffix?: string }) {
   const [count, setCount] = useState(0)
@@ -80,6 +81,8 @@ export default function Landing() {
           <Suspense fallback={<div className="chat-loading">Loading assistant…</div>}><Chat /></Suspense>
         </div>
       </section>
+
+      <Suspense fallback={<div className="payments-loading">Loading Test Mode checkout…</div>}><Payments /></Suspense>
 
       <section className="section insights">
         <div className="container">
