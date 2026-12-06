@@ -24,4 +24,4 @@ npm run build
 
 Configure `XAI_API_KEY` as a secret and set `XAI_BASE_URL`, `XAI_MODEL`, `APP_NAME`, `APP_URL`, `COMPANY_NAME`, and `CONTACT_EMAIL` as environment variables.
 
-Until valid xAI values are configured, the website remains in clearly identified demonstration mode.
+The production chatbot uses xAI after `XAI_API_KEY`, `XAI_MODEL`, and `XAI_BASE_URL` are configured in Cloudflare Pages.

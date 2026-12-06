@@ -21,7 +21,6 @@ export default function Chat() {
   const [messages, setMessages] = useState<Message[]>([])
   const [input, setInput] = useState('')
   const [busy, setBusy] = useState(false)
-  const [demo, setDemo] = useState(false)
   const [fullscreen, setFullscreen] = useState(false)
   const [copied, setCopied] = useState('')
   const endRef = useRef<HTMLDivElement>(null)
@@ -43,7 +42,7 @@ export default function Chat() {
     if (!clean || busy) return
     const user: Message = { id: crypto.randomUUID(), role: 'user', content: clean }
     const next = [...messages, user]
-    setMessages(next); setInput(''); setBusy(true); setDemo(false)
+    setMessages(next); setInput(''); setBusy(true)
     const assistantId = crypto.randomUUID()
     setMessages([...next, { id: assistantId, role: 'assistant', content: '' }])
 
@@ -75,10 +74,9 @@ export default function Chat() {
       if (error instanceof DOMException && error.name === 'AbortError') {
         setMessages(current => current.map(m => m.id === assistantId ? { ...m, content: m.content || '*Response stopped.*' } : m))
       } else {
-        setDemo(true)
         setMessages(current => current.map(m => m.id === assistantId ? {
           ...m,
-          content: '### Demonstration mode\nThe xAI service is not configured yet. This interface is working, but no live AI response was generated. Add valid Cloudflare environment values to enable conversations.'
+          content: `### Response unavailable\n${error instanceof Error ? error.message : 'The AI service could not complete the response. Please try again.'}`
         } : m))
       }
     } finally {
@@ -88,7 +86,7 @@ export default function Chat() {
   }
 
   const stop = () => abortRef.current?.abort()
-  const clear = () => { stop(); setMessages([]); setDemo(false); localStorage.removeItem(STORAGE_KEY) }
+  const clear = () => { stop(); setMessages([]); localStorage.removeItem(STORAGE_KEY) }
   const copy = async (text: string, id: string) => {
     await navigator.clipboard.writeText(text)
     setCopied(id); window.setTimeout(() => setCopied(''), 1500)
@@ -105,12 +103,12 @@ export default function Chat() {
     <section className={fullscreen ? 'chat-shell fullscreen' : 'chat-shell'} id="assistant" aria-label="AI assistant">
       <aside className="chat-sidebar">
         <button className="new-chat" onClick={clear}><Plus size={17} /> New conversation</button>
-        <div className="chat-status"><span /> {demo ? 'Demonstration mode' : 'Service ready'}</div>
+        <div className="chat-status"><span /> xAI live</div>
         <button className="chat-clear" onClick={clear}><Trash2 size={15} /> Clear history</button>
       </aside>
       <div className="chat-main">
         <div className="chat-head">
-          <div><span className="online-dot" /> ERICERIA Assistant <small>{demo ? 'DEMO' : 'xAI integration'}</small></div>
+          <div><span className="online-dot" /> ERICERIA Assistant <small>xAI live</small></div>
           <button onClick={() => setFullscreen(!fullscreen)} aria-label={fullscreen ? 'Exit full screen' : 'Enter full screen'}>
             {fullscreen ? <Minimize2 size={17} /> : <Maximize2 size={17} />}
           </button>

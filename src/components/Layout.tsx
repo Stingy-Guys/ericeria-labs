@@ -55,7 +55,7 @@ export function Footer() {
       </div>
       <div className="container footer-bottom">
         <span>© {new Date().getFullYear()} ERICERIA LABS CO., LTD.</span>
-        <span>Independent AI experience · Demonstration mode</span>
+        <span>Powered by xAI · ERICERIA Assistant</span>
       </div>
     </footer>
   )

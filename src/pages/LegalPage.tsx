@@ -15,9 +15,9 @@ const content = {
   },
   terms: {
     title: 'Terms and Conditions',
-    intro: 'Terms for using the ERICERIA LABS website and AI assistant demonstration.',
+    intro: 'Terms for using the ERICERIA LABS website and AI assistant.',
     sections: [
-      ['Demonstration status', 'The current experience may operate in clearly identified demonstration mode. It does not represent a live production AI service unless service configuration confirms otherwise.'],
+      ['AI service status', 'The assistant communicates with xAI through the production backend. AI responses may be incomplete or incorrect and should be independently verified when consequential.'],
       ['Acceptable use', 'Do not use the service to violate law, exploit systems, infringe rights, transmit malware, or generate harmful or deceptive content.'],
       ['Information accuracy', 'AI responses may be incomplete or incorrect. Verify important, legal, financial, medical, technical, and other consequential information independently.'],
       ['No professional advice', 'The assistant is not a substitute for licensed professional advice.'],

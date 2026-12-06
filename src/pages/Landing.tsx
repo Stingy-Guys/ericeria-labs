@@ -26,7 +26,7 @@ export default function Landing() {
   const [activeFaq, setActiveFaq] = useState(0)
   const faqs = [
     ['What can the assistant help with?', 'It supports general questions, explanations, writing, summarization, translation, basic calculations, and coding help.'],
-    ['Is this connected to a live AI model now?', 'No. Until valid xAI credentials and a supported model are configured in Cloudflare, the interface clearly remains in demonstration mode.'],
+    ['Is this connected to a live AI model now?', 'Yes. The assistant uses xAI through the secure Cloudflare Pages backend configured for this website.'],
     ['What happens to conversation history?', 'Conversation history is stored locally in your browser. You can clear or start a new conversation at any time.'],
     ['Can I use the assistant on mobile?', 'Yes. The interface adapts to mobile viewports and includes a full-screen chat mode.'],
   ]
