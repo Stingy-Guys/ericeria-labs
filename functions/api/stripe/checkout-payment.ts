@@ -29,9 +29,6 @@ async function createPaymentSession(request: Request, env: Env) {
       cancel_url: `${appUrl}/checkout/payment/cancel`,
       'line_items[0][price]': price.id,
       'line_items[0][quantity]': '1',
-      billing_address_collection: 'auto',
-      payment_method_collection: 'always',
-      allow_promotion_codes: 'false',
     })
     const response = await fetch('https://api.stripe.com/v1/checkout/sessions', {
       method: 'POST',
