@@ -25,9 +25,9 @@ export const onRequestGet: PagesFunction<Env> = async ({ env }) => {
   try {
     const products = await listAll(env, '/v1/products', 'data')
     const prices = await listAll(env, '/v1/prices', 'data')
-    const approvedProducts = new Map(
+    const activeProducts = new Map(
       products
-        .filter((product: any) => product.active && product.metadata?.website_approved === 'true')
+        .filter((product: any) => product.active)
         .map((product: any) => [product.id, product])
     )
     const subscriptions: PublicProduct[] = []
@@ -36,7 +36,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ env }) => {
     for (const price of prices) {
       if (!price.active) continue
       const productId = typeof price.product === 'string' ? price.product : price.product?.id
-      const product = approvedProducts.get(productId)
+      const product = activeProducts.get(productId)
       if (!product || typeof price.unit_amount !== 'number') continue
       const publicPrice: PublicProduct = {
         id: product.id,

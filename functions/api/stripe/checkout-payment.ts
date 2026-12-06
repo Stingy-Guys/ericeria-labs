@@ -19,7 +19,7 @@ async function createPaymentSession(request: Request, env: Env) {
     if (!priceResponse.ok) return json({ error: 'The selected price was not found.' }, 404)
     const price: any = await priceResponse.json()
     const product = typeof price.product === 'object' ? price.product : null
-    if (!price.active || product?.active !== true || product.metadata?.website_approved !== 'true') return json({ error: 'The selected product is not approved for this website.' }, 400)
+    if (!price.active || product?.active !== true) return json({ error: 'The selected product or price is not active.' }, 400)
     if (price.recurring) return json({ error: 'The selected price is a subscription and cannot be used for one-time payment.' }, 400)
     const appUrl = (env.APP_URL || 'https://mumtaz.ai').replace(/\/$/, '')
     const params = new URLSearchParams({

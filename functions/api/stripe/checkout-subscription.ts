@@ -24,7 +24,7 @@ async function createSession(request: Request, env: Env, mode: 'subscription' | 
     const price: any = await priceResponse.json()
     if (!price.active) return json({ error: 'The selected price is not active.' }, 400)
     const product = typeof price.product === 'object' ? price.product : null
-    if (!product?.active || product.metadata?.website_approved !== 'true') return json({ error: 'The selected product is not approved for this website.' }, 400)
+    if (!product?.active) return json({ error: 'The selected product is not active.' }, 400)
     if (mode === 'subscription' ? !price.recurring : Boolean(price.recurring)) {
       return json({ error: 'The selected price does not match this checkout type.' }, 400)
     }
